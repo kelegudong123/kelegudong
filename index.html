@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星火二班 | 毕业纪念留言本</title>
+    <link href="https://cdn.bootcdn.net/ajax/ajax/ajaxcdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body { 
+            background-color: #FFF8E6; 
+            color: #2D3047; 
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-image: 
+                radial-gradient(#457B9D10 1px, transparent 1px),
+                radial-gradient(#E6394610 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+        }
+        
+        /* 头部样式 */
+        header { 
+            background: linear-gradient(135deg, #E63946, #457B9D);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        header h1 {
+            position: relative;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        header p {
+            position: relative;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        .card h3 {
+            color: #457B9D;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #FFD166;
+            display: inline-block;
+        }
+        
+        /* 表单样式 */
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #457B9D;
+            box-shadow: 0 0 0 3px rgba(69, 123, 157, 0.1);
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* 按钮样式 */
+        button {
+            background-color: #E63946;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover {
+            background-color: #d62828;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.2);
+        }
+        button.secondary {
+            background-color: #457B9D;
+        }
+        button.secondary:hover {
+            background-color: #3d6b8a;
+            box-shadow: 0 4px 10px rgba(69, 123, 157, 0.2);
+        }
+        
+        /* 状态提示 */
+        .status {
+            padding: 12px 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .success {
+            background: #e8f5e9;
+            border-left: 4px solid #43a047;
+            color: #2e7d32;
+        }
+        .error {
+            background: #ffebee;
+            border-left: 4px solid #E63946;
+            color: #c62828;
+        }
+        
+        /* 留言样式 */
+        .message-list {
+            margin-top: 15px;
+        }
+        .message-item {
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #457B9D;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .message-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23457b9d' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        .message-item:hover {
+            transform: translateX(5px);
+        }
+        .message-item h4 {
+            color: #2D3047;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        .message-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .message-content {
+            line-height: 1.6;
+            color: #444;
+        }
+        .like-button {
+            margin-top: 12px;
+            background-color: transparent;
+            color: #457B9D;
+            padding: 5px 12px;
+            border: 1px solid #457B9D;
+        }
+        .like-button:hover {
+            background-color: #457B9D;
+            color: white;
+            box-shadow: none;
+        }
+        
+        /* 签名墙 */
+        .signature-wall {
+            border: 2px dashed #457B9D;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            min-height: 100px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .signature {
+            display: inline-block;
+            background: rgba(69, 123, 157, 0.1);
+            color: #457B9D;
+            padding: 6px 15px;
+            margin: 5px 0;
+            border-radius: 20px;
+            border: 1px solid rgba(69, 123, 157, 0.2);
+            transition: all 0.3s ease;
+        }
+        .signature:hover {
+            background: rgba(69, 123, 157, 0.2);
+            transform: scale(1.05);
+        }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #2D3047;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card, .message-item, header {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        .message-item {
+            animation-delay: calc(var(--index) * 0.1s);
+            opacity: 0;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .card {
+                padding: 18px;
+            }
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>星火二班 · 毕业纪念留言本</h1>
+        <p>班主任：王清国老师 | 我们的青春纪念册</p>
+    </header>
+
+    <!-- 系统状态 -->
+    <div class="card">
+        <h3>系统状态 <i class="fa fa-info-circle"></i></h3>
+        <div id="status" class="status success">
+            <i class="fa fa-check-circle"></i> 准备就绪
+        </div>
+    </div>
+
+    <!-- 签名墙 -->
+    <div class="card">
+        <h3>同学签名墙 <i class="fa fa-users"></i></h3>
+        <div id="signatureWall" class="signature-wall">
+            <span>点击下方添加签名，留下你的足迹...</span>
+        </div>
+        <button onclick="addSignature()">
+            <i class="fa fa-pencil"></i> 添加我的签名
+        </button>
+    </div>
+
+    <!-- 发布留言 -->
+    <div class="card">
+        <h3>写下毕业感言 <i class="fa fa-heart"></i></h3>
+        <input type="text" id="name" placeholder="你的名字" required>
+        <input type="text" id="title" placeholder="留言标题" required>
+        <textarea id="content" placeholder="分享你的毕业心情、难忘回忆或对未来的期许..."></textarea>
+        <button onclick="saveMessage()">
+            <i class="fa fa-paper-plane"></i> 保存留言
+        </button>
+    </div>
+
+    <!-- 留言列表 -->
+    <div class="card">
+        <h3>同学们的留言 (共 <span id="messageCount">0</span> 条) <i class="fa fa-comments"></i></h3>
+        <div id="messages" class="message-list">
+            <p style="text-align:center; padding:20px; color:#666;">加载中...</p>
+        </div>
+        <button onclick="loadMessages()" class="secondary" style="margin-top:15px;">
+            <i class="fa fa-refresh"></i> 刷新留言
+        </button>
+    </div>
+
+    <footer>
+        <p>最后更新: <span id="lastUpdate">--</span></p>
+        <p style="margin-top:8px; font-size:0.85rem; opacity:0.8;">
+            愿我们前程似锦，友谊长存 🌟
+        </p>
+    </footer>
+
+    <script>
+        // 配置信息
+        const config = {
+            supabaseUrl: 'https://kuqpxdxoekrdewfmvcge.supabase.co',
+            supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1cXB4ZHhvZWtyZGV3Zm12Y2dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ2MzAwNTQsImV4cCI6MjA3MDIwNjA1NH0.ZCpbz7hvBSlOkh-I2eqAkGHkSapo25kOvm4uCw9d_SA',
+            tableName: 'messages'
+        };
+
+        // 显示状态
+        function showStatus(text, isError = false) {
+            const statusEl = document.getElementById('status');
+            statusEl.innerHTML = isError 
+                ? `<i class="fa fa-exclamation-circle"></i> ${text}`
+                : `<i class="fa fa-check-circle"></i> ${text}`;
+            statusEl.className = isError ? 'status error' : 'status success';
+        }
+
+        // 初始化签名墙
+        function initSignatures() {
+            const wall = document.getElementById('signatureWall');
+            const signatures = JSON.parse(localStorage.getItem('xh2-signatures') || '[]');
+            
+            if (signatures.length === 0) {
+                wall.innerHTML = '<span>点击下方添加签名，留下你的足迹...</span>';
+                return;
+            }
+            
+            wall.innerHTML = signatures.map(name => `<span class="signature">${name}</span>`).join('');
+        }
+
+        // 添加签名
+        function addSignature() {
+            const nameInput = document.getElementById('name');
+            let name = nameInput.value.trim() || prompt('请输入你的名字：');
+            
+            if (name) {
+                const signatures = JSON.parse(localStorage.getItem('xh2-signatures') || '[]');
+                if (!signatures.includes(name)) {
+                    signatures.push(name);
+                    localStorage.setItem('xh2-signatures', JSON.stringify(signatures));
+                }
+                initSignatures();
+                showStatus(`签名添加成功：${name}`);
+            }
+        }
+
+        // 加载留言
+        async function loadMessages() {
+            try {
+                showStatus('正在加载留言...');
+                const url = `${config.supabaseUrl}/rest/v1/${config.tableName}?select=*&order=created_at.desc`;
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'apikey': config.supabaseKey,
+                        'Authorization': `Bearer ${config.supabaseKey}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`加载失败 (${response.status}): ${errorText}`);
+                }
+                
+                const messages = await response.json();
+                
+                const messagesEl = document.getElementById('messages');
+                document.getElementById('messageCount').textContent = messages.length;
+                
+                if (messages.length === 0) {
+                    messagesEl.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">暂无留言，快来添加第一条吧~</p>';
+                    showStatus('暂无留言');
+                    return;
+                }
+                
+                // 带动画的留言列表
+                messagesEl.innerHTML = messages.map((msg, index) => `
+                    <div class="message-item" style="--index: ${index}">
+                        <h4>${msg.title}</h4>
+                        <div class="message-meta">
+                            <span>来自: ${msg.name}</span>
+                            <span>${new Date(msg.created_at).toLocaleString()}</span>
+                        </div>
+                        <div class="message-content">${msg.content}</div>
+                        <button class="like-button" onclick="likeMessage(${msg.id}, ${msg.likes || 0})">
+                            <i class="fa fa-thumbs-o-up"></i> ${msg.likes || 0}
+                        </button>
+                    </div>
+                `).join('');
+                
+                showStatus(`成功加载 ${messages.length} 条留言`);
+            } catch (error) {
+                showStatus(`加载失败: ${error.message}`, true);
+                document.getElementById('messages').innerHTML = '<p style="text-align:center; padding:20px; color:#666;">加载留言失败，请重试</p>';
+            }
+        }
+
+        // 保存留言
+        async function saveMessage() {
+            const name = document.getElementById('name').value.trim();
+            const title = document.getElementById('title').value.trim();
+            const content = document.getElementById('content').value.trim();
+            
+            // 表单验证
+            if (!name) return showStatus('请输入你的名字', true);
+            if (!title) return showStatus('请输入留言标题', true);
+            if (!content) return showStatus('请输入留言内容', true);
+            
+            try {
+                showStatus('正在保存留言...');
+                
+                // 留言数据
+                const messageData = {
+                    name: name,
+                    title: title,
+                    content: content,
+                    likes: 0
+                };
+                
+                const url = `${config.supabaseUrl}/rest/v1/${config.tableName}`;
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': config.supabaseKey,
+                        'Authorization': `Bearer ${config.supabaseKey}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify(messageData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`保存失败 (${response.status}): ${errorText}`);
+                }
+                
+                showStatus('留言保存成功！');
+                loadMessages(); // 刷新列表
+                
+                // 清空表单
+                document.getElementById('name').value = '';
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+                
+                // 添加签名
+                addSignature();
+            } catch (error) {
+                showStatus(`保存失败: ${error.message}`, true);
+            }
+        }
+
+        // 点赞功能
+        async function likeMessage(id, currentLikes) {
+            try {
+                showStatus('正在处理点赞...');
+                const url = `${config.supabaseUrl}/rest/v1/${config.tableName}?id=eq.${id}`;
+                
+                const response = await fetch(url, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': config.supabaseKey,
+                        'Authorization': `Bearer ${config.supabaseKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ likes: currentLikes + 1 })
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`点赞失败 (${response.status}): ${errorText}`);
+                }
+                
+                loadMessages();
+                showStatus('点赞成功！');
+            } catch (error) {
+                showStatus(`点赞失败: ${error.message}`, true);
+            }
+        }
+
+        // 初始化
+        function init() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleDateString();
+            initSignatures();
+            loadMessages();
+        }
+
+        // 启动初始化
+        init();
+    </script>
+</body>
+</html>
+    
